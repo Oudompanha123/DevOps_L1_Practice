@@ -38,7 +38,7 @@ const TITLES: Record<string, string> = {
     "/user-request": "Notification",
     "/organization-profile": "Organization Profile",
     "/user-profile": "User Profile",
-    "/account-setting": "Account Setting",
+    "/account-setting": "Setting",
 }
 
 const initials = (name?: string) =>
@@ -74,6 +74,23 @@ export const NavbarComponent = ({ className, onMenuClick }: { className?: string
     const orgName = org?.orgName ?? userInfo?.organization?.orgName
     const orgLogo = org?.logo ?? userInfo?.organization?.logo
     const logoSrc = orgLogo && /^(http|https):\/\//.test(orgLogo) ? orgLogo : defaultProfile.src
+
+    // Radix derives the menu trigger's id from useId, and it came out different on the server and
+    // in the browser (hydration warning). Render a static look-alike until mounted, then the menu.
+    const [mounted, setMounted] = useState(false)
+    useEffect(() => setMounted(true), [])
+    const accountChip = (
+        <>
+            <span className="hidden text-right lg:block">
+                <span className="block text-sm font-semibold">{orgName}</span>
+                <span className="block text-xs text-grey-ui">{userInfo?.sub}</span>
+            </span>
+            <Avatar className="size-9 lg:size-12">
+                <AvatarImage src={logoSrc} alt="Organization logo" className="object-cover" />
+                <AvatarFallback>{initials(orgName)}</AvatarFallback>
+            </Avatar>
+        </>
+    )
 
     return (
         <header className={`sticky top-0 z-50 flex items-center justify-between gap-3 border-b border-border bg-white px-4 py-3 sm:px-6 lg:px-10 xl:px-14 ${className ?? ""}`}>
@@ -121,16 +138,12 @@ export const NavbarComponent = ({ className, onMenuClick }: { className?: string
                     <NotificationMenu />
                 </div>
                 {(userRole === "ROLE_ADMIN" || userRole === "ROLE_SUB_ADMIN") && <CreateEventButton />}
+                {!mounted ? (
+                    <div className="flex items-center gap-3 rounded-full">{accountChip}</div>
+                ) : (
                 <DropdownMenu>
                     <DropdownMenuTrigger className="flex items-center gap-3 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                        <span className="hidden text-right lg:block">
-                            <span className="block text-sm font-semibold">{orgName}</span>
-                            <span className="block text-xs text-grey-ui">{userInfo?.sub}</span>
-                        </span>
-                        <Avatar className="size-9 lg:size-12">
-                            <AvatarImage src={logoSrc} alt="Organization logo" className="object-cover" />
-                            <AvatarFallback>{initials(orgName)}</AvatarFallback>
-                        </Avatar>
+                        {accountChip}
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56">
                         <DropdownMenuLabel className="font-normal">
@@ -152,6 +165,7 @@ export const NavbarComponent = ({ className, onMenuClick }: { className?: string
                         )}
                     </DropdownMenuContent>
                 </DropdownMenu>
+                )}
             </div>
         </header>
     )

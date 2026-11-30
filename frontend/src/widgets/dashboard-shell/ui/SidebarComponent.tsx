@@ -73,13 +73,14 @@ export const SidebarComponent = ({ className }: { className?: string }) => {
                     onClick={() => setSettingsOpen((o) => !o)}
                     aria-expanded={settingsOpen}
                     aria-controls="sidebar-settings"
-                    className={cn(itemClass(false), "justify-between")}
+                    className={cn(itemClass(false), "justify-between text-left")}
                 >
-                    <span className="flex items-center gap-3">
+                    <span className="flex min-w-0 items-center gap-3">
                         <Settings className="size-5 shrink-0" aria-hidden="true" />
-                        Account Setting
+                        {/* keep the label on one line; buttons centre wrapped text */}
+                        <span className="truncate whitespace-nowrap">Setting</span>
                     </span>
-                    <ChevronDown className={cn("size-5 transition-transform duration-300", settingsOpen && "rotate-180")} aria-hidden="true" />
+                    <ChevronDown className={cn("size-5 shrink-0 transition-transform duration-300", settingsOpen && "rotate-180")} aria-hidden="true" />
                 </button>
                 {settingsOpen && (
                     <div id="sidebar-settings" className="flex flex-col gap-1">
