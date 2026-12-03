@@ -98,6 +98,19 @@ pipeline {
             }
         }
 
+        // Runs on every branch (feature/* included), so a change that breaks the types or the
+        // production build is caught before it reaches develop. There are no unit tests yet, and
+        // `next lint` has no ESLint config to run against, so type-check + build is the gate.
+        stage('Test') {
+            steps {
+                npmRun 'npm run typecheck'
+                // next build creates Knock clients at import time and needs non-empty values;
+                // nothing is called during the build, so placeholders keep real secrets out of
+                // this stage. The Docker Build stage still uses the real Jenkins credentials.
+                npmRun 'NEXT_TELEMETRY_DISABLED=1 KNOCK_SECRET_API_KEY=ci-placeholder NEXTAUTH_SECRET=ci-placeholder NEXTAUTH_URL=http://localhost:3000 API_URL=http://localhost:8080/api/ npm run build'
+            }
+        }
+
         stage('SonarQube Analysis') {
             when { expression { isAnalysedBranch() } }
             steps {
