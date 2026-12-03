@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.idea
+.env
+.env.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+Dockerfile
+.dockerignore
+README.md
+.scannerwork
+Jenkinsfile
+stack.yml
+sonar-project.properties
