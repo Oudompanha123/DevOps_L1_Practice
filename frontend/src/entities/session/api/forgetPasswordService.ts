@@ -1,7 +1,8 @@
 import { headerToken } from "@/shared/api/headerToken";
 
 export const resendOtp = async (email) => {
-    const res = await fetch(`${process.env.API_URL}auth/resend?email=${encodeURIComponent(email)}`,
+    // purpose=reset: the backend sends the "reset your password" email instead of the sign-up one.
+    const res = await fetch(`${process.env.API_URL}auth/resend?email=${encodeURIComponent(email)}&purpose=reset`,
         {   
             method: 'POST'
         }

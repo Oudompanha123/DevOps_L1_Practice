@@ -11,6 +11,10 @@
 //   --group-add 0        grants access to the mounted Docker socket.
 //   --network cicd       same network as SonarQube, so http://sonarqube:9000
 //                        resolves during the scan.
+//   --memory 2g          the Docker VM also runs Jenkins, SonarQube and the API;
+//                        an uncapped 'next build' exhausted it and took the whole
+//                        engine down. With a cap only this container is killed,
+//                        and NODE_OPTIONS keeps Node's heap inside the cap.
 
 /** Runs one shell command in a Node container with the workspace mounted. */
 def npmRun(String command) {
@@ -22,6 +26,8 @@ def npmRun(String command) {
               -v "$JENKINS_VOLUME":/var/jenkins_home \
               -e HOME=/var/jenkins_home \
               -e npm_config_cache=/var/jenkins_home/.npm \
+              --memory 2g --memory-swap 2g \
+              -e NODE_OPTIONS=--max-old-space-size=1536 \
               -w "$WORKSPACE" \
               "$NODE_IMAGE" \
               sh -c "$NODE_CMD"
@@ -117,6 +123,11 @@ pipeline {
                 withSonarQubeEnv(env.SONARQUBE_ENV) {
                     // withSonarQubeEnv exports the token as SONAR_AUTH_TOKEN; the
                     // scanner image reads SONAR_TOKEN, so forward it under that name.
+                    // socketTimeout: on a busy machine SonarQube can take longer than
+                    // the default 60s to accept the report upload.
+                    // working.directory: newer scanner images default to /tmp/.scannerwork,
+                    // which vanishes with the container; the Quality Gate stage needs
+                    // .scannerwork/report-task.txt in the workspace.
                     sh '''
                         export SONAR_TOKEN="${SONAR_TOKEN:-$SONAR_AUTH_TOKEN}"
 
@@ -129,7 +140,9 @@ pipeline {
                           -e SONAR_USER_HOME=/var/jenkins_home/.sonar \
                           -w "$WORKSPACE" \
                           "$SONAR_SCANNER_IMAGE" \
-                          -Dsonar.projectVersion="$BUILD_NUMBER"
+                          -Dsonar.projectVersion="$BUILD_NUMBER" \
+                          -Dsonar.scanner.socketTimeout=300 \
+                          -Dsonar.working.directory=.scannerwork
                     '''
                 }
             }

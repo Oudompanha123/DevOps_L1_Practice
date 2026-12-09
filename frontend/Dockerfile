@@ -23,7 +23,9 @@ ENV API_URL=$API_URL \
     NEXTAUTH_SECRET=$NEXTAUTH_SECRET \
     KNOCK_SECRET_API_KEY=$KNOCK_SECRET_API_KEY
 
-ENV NEXT_TELEMETRY_DISABLED=1
+# Keep Node's heap bounded so the build can't exhaust a small Docker VM.
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    NODE_OPTIONS=--max-old-space-size=1536
 RUN npm run build
 
 # ---- runner ----

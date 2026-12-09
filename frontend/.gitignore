@@ -39,3 +39,6 @@ next-env.d.ts
 
 # SonarQube scanner working directory
 .scannerwork/
+
+# Production env files (real secrets)
+.env.vercel
