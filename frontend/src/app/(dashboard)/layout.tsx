@@ -26,7 +26,10 @@ export default async function DashboardLayout({ children }) {
 
   // The root layout already provides <html>, <body>, the font and the (Sonner) toaster.
   return (
-    <SessionProvider session={session}>
+    // Re-check the session every minute. That request goes through /api/auth/session, which renews
+    // the 15-minute access token before it expires and saves the new tokens in the cookie (server
+    // components can renew a token but cannot save the cookie).
+    <SessionProvider session={session} refetchInterval={60}>
       <DashboardShell>{children}</DashboardShell>
     </SessionProvider>
   );

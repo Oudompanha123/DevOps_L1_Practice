@@ -11,8 +11,8 @@ export async function middleware(request) {
 
     const token = await getToken({ req: request, secret: process.env.SECRET });
 
-    //if user is not authenticated redirect them to login page
-    if (!token) return NextResponse.redirect(new URL("/login", request.url));
+    //if user is not authenticated (or the session could not be refreshed) redirect them to login page
+    if (!token?.token) return NextResponse.redirect(new URL("/login", request.url));
 
     //get user information from token by decode
     const userInfo = jwtDecode(token.token);

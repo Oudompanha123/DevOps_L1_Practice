@@ -26,13 +26,22 @@ declare module "jwt-decode" {
 }
 
 declare module "next-auth" {
-  // the login callback stores the API's JWT on the session user
+  // the login callback stores the API's tokens on the session user
   interface User {
+    /** access token (JWT, 15 minutes) */
     token?: string;
+    /** refresh token; kept in the session cookie only, never sent to the browser */
+    refreshToken?: string;
+    /** epoch ms when the access token expires */
+    accessTokenExpires?: number;
   }
   interface Session {
     user: {
+      /** access token (JWT) */
       token?: string;
+      accessTokenExpires?: number;
+      /** "RefreshTokenError" when the session could not be renewed: log in again */
+      error?: string;
       name?: string | null;
       email?: string | null;
       image?: string | null;
@@ -43,5 +52,8 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     token?: string;
+    refreshToken?: string;
+    accessTokenExpires?: number;
+    error?: string;
   }
 }
